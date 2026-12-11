@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- shell/public/plain.html: the plain host, the first consumer. No React and no Module Federation runtime on the
+     page: it loads `tickmill_ai` the way pequ.dev (React 16) does (manifest, script, init, get ./mount, mount), and the
+     container renders with its own React. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TM Mob trading assistant: plain host</title>
+    <style>
+      body { margin: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgb(12 12 12); background: #fff; }
+      main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+      h1 { margin-top: 0; font-size: 1.75rem; }
+      #events { font-size: 0.875rem; overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>TM Mob trading assistant in a plain host</h1>
+      <p>No React on this page: the container mounts with its own. React 19 host: <a href="/">the shell</a>.</p>
+      <div id="assistant"><p role="status">Loading the prototype…</p></div>
+      <p>Events: <output id="events"></output></p>
+    </main>
+    <script type="module">
+      const base = new URL('remote/', document.baseURI);
+      const events = document.getElementById('events');
+      const log = (e) => { events.textContent += `${JSON.stringify(e)} `; };
+      try {
+        const manifest = await (await fetch(new URL('mf-manifest.json', base))).json();
+        const entry = manifest.metaData.remoteEntry;
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = new URL(`${entry.path ? `${entry.path}/` : ''}${entry.name}`, base).href;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error(`could not load ${s.src}`));
+          document.head.append(s);
+        });
+        const container = window[manifest.metaData.globalName];
+        await container.init({});
+        const { mount } = (await container.get('./mount'))();
+        const q = new URLSearchParams(location.search);
+        const locale = q.get('locale') === 'pl' ? 'pl' : 'en';
+        document.documentElement.lang = locale;
+        mount(document.getElementById('assistant'), {
+          locale,
+          scenario: 'example',
+          start: q.get('start') === 'control' ? 'control' : 'setup',
+          theme: q.get('theme') === 'brand' ? 'brand' : 'wireframe',
+          onEvent: log,
+        });
+      } catch (err) {
+        document.getElementById('assistant').innerHTML = '<p role="alert">The prototype could not be loaded.</p>';
+        log({ type: 'error', message: String(err) });
+      }
+    </script>
+  </body>
+</html>

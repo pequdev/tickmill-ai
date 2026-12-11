@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: rgb(12 12 12);
+  background: #fff;
+}
+.shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+.shell h1 {
+  margin-top: 0;
+  font-size: 1.75rem;
+}
+.shell__locale {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.shell__locale legend {
+  float: left;
+  margin-right: 0.5rem;
+}
+.shell__locale button {
+  font: inherit;
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+}
+.shell__locale button[aria-pressed="true"] {
+  font-weight: 700;
+}

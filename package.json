@@ -1,0 +1,56 @@
+{
+  "name": "tickmill-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TM Mob trading assistant: a concept as a federated micro-frontend. Concept work, not a Tickmill product; simulated broker, no real accounts, quotes or orders.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "contract": "1.0.0",
+  "scripts": {
+    "build": "rsbuild build && rsbuild build --config rsbuild.config.react19.ts",
+    "build:shell": "rsbuild build --config rsbuild.config.shell.ts",
+    "dev": "rsbuild dev",
+    "serve": "node scripts/serve.mjs",
+    "type:check": "tsc --noEmit -p tsconfig.json",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "rstest run",
+    "test:federation": "rstest run --config rstest.config.federation.ts",
+    "test:consumers": "bun run build:shell && node scripts/consumers.mjs",
+    "release": "node scripts/release.mjs",
+    "quality:gate": "bun run lint && bun run type:check && bun run test && bun run build && bun run test:federation && bun run test:consumers && bun run release -- --dry-run"
+  },
+  "dependencies": {
+    "@tickmill-ai/broker": "workspace:*",
+    "@tickmill-ai/control": "workspace:*",
+    "@tickmill-ai/intent": "workspace:*",
+    "@tickmill-ai/limits": "workspace:*",
+    "@tickmill-ai/tokens": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@module-federation/enhanced": "2.9.7",
+    "@module-federation/rsbuild-plugin": "2.9.7",
+    "@rsbuild/core": "2.3.8",
+    "@rsbuild/plugin-react": "2.1.1",
+    "@rstest/core": "0.12.6",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.65.2",
+    "typescript": "7.0.2"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
+}
