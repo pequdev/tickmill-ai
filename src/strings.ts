@@ -1,7 +1,8 @@
-// src/strings.ts: every word the prototype shows or announces, in English and Polish. Accessible names come from
-// here, never from the components. The assistant speaks in the first person, short sentences, numbers with units,
+// src/strings.ts: every word the prototype shows or announces, in English, Polish and German. Accessible names
+// come from here, never from the components. The assistant speaks in the first person, short sentences, numbers with units,
 // no hype, no exclamation marks (experience-design.md § 6). Polish follows the site's register: the assistant
-// ("asystent") in the masculine first person, short sentences, no semicolons (a dash connects instead).
+// ("asystent") in the masculine first person, short sentences, no semicolons (a dash connects instead). German says du,
+// without semicolons or em dashes. The risk warning follows the regulator's wording, in the du form.
 import type { Level, Locale, Screen } from './types';
 
 type Fn<A extends unknown[]> = (...a: A) => string;
@@ -155,11 +156,14 @@ export interface Strings {
   replay: {
     title: Fn<[string]>;
     chart: Fn<[string, string]>;
+    chartStop: Fn<[string]>;
     seen: Fn<[string]>;
     closeAbove: Fn<[string]>;
     volume: string;
     spread: string;
+    spreadValue: Fn<[string]>;
     news: string;
+    newsValue: Fn<[string]>;
     age: string;
     yes: string;
     filled: string;
@@ -508,11 +512,14 @@ const en: Strings = {
   replay: {
     title: (sym) => `I bought ${sym}`,
     chart: (lvl, stop) => `Price crossing the breakout level ${lvl}, above the stop at ${stop}`,
+    chartStop: (stop) => `stop ${stop}`,
     seen: (t) => `What I saw at ${t} (saved, unchanged)`,
     closeAbove: (lvl) => `Close above ${lvl}`,
     volume: 'Volume vs 20-bar average',
     spread: 'Spread at fill',
+    spreadValue: (n) => `${n} pip`,
     news: 'News in the next 4 h',
+    newsValue: (at) => `ECB ${at}`,
     age: 'Price data age',
     yes: 'yes',
     filled: 'Filled',
@@ -685,7 +692,7 @@ const en: Strings = {
   statement: {
     intro: 'This statement covers the TM Mob trading assistant prototype, a concept on a simulated broker.',
     target: 'Target',
-    targetBody: 'WCAG 2.2 level AA, in English and Polish, at 1440 and 375 CSS pixels wide, in both themes.',
+    targetBody: 'WCAG 2.2 level AA, in English, Polish and German, at 1440 and 375 CSS pixels wide, in both themes.',
     tested: 'How it is tested',
     testedBody:
       'axe-core on every screen and state in CI, keyboard journeys through setup, intent, override, loss and revoke, and a structural pass: landmarks, headings, names of every control. Dialogs follow the ARIA Authoring Practices.',
@@ -697,7 +704,7 @@ const en: Strings = {
     ],
     contact: 'Contact',
     contactBody: 'Report a barrier through the contact details on pequ.dev.',
-    prepared: 'Prepared on 11 December 2026.',
+    prepared: 'Prepared on 11 December 2026, updated on 27 December 2026.',
   },
   sim: {
     title: 'Simulation',
@@ -935,11 +942,14 @@ const pl: Strings = {
   replay: {
     title: (sym) => `Kupno ${sym}`,
     chart: (lvl, stop) => `Cena przebija poziom wybicia ${lvl}, powyżej stopu ${stop}`,
+    chartStop: (stop) => `stop ${stop}`,
     seen: (t) => `Co widziałem o ${t} (zapisane, bez zmian)`,
     closeAbove: (lvl) => `Zamknięcie powyżej ${lvl}`,
     volume: 'Wolumen wobec średniej z 20 świec',
     spread: 'Spread przy realizacji',
+    spreadValue: (n) => `${n} pip`,
     news: 'Dane w ciągu 4 godzin',
+    newsValue: (at) => `EBC ${at}`,
     age: 'Wiek danych cenowych',
     yes: 'tak',
     filled: 'Zrealizowane',
@@ -1117,7 +1127,7 @@ const pl: Strings = {
       'Ta deklaracja dotyczy prototypu asystenta tradingowego TM Mob — koncepcji działającej na symulowanym brokerze.',
     target: 'Cel',
     targetBody:
-      'WCAG 2.2 na poziomie AA, po angielsku i po polsku, przy szerokości 1440 i 375 pikseli CSS, w obu motywach.',
+      'WCAG 2.2 na poziomie AA, po angielsku, polsku i niemiecku, przy szerokości 1440 i 375 pikseli CSS, w obu motywach.',
     tested: 'Jak to jest testowane',
     testedBody:
       'axe-core na każdym ekranie i w każdym stanie w CI, ścieżki z klawiatury przez konfigurację, propozycję, nadpisanie, stratę i odebranie dostępu, oraz przegląd struktury: obszary, nagłówki, nazwy wszystkich kontrolek. Okna dialogowe są zgodne z ARIA Authoring Practices.',
@@ -1129,7 +1139,7 @@ const pl: Strings = {
     ],
     contact: 'Kontakt',
     contactBody: 'Barierę zgłosisz przez dane kontaktowe na pequ.dev.',
-    prepared: 'Przygotowano 11 grudnia 2026.',
+    prepared: 'Przygotowano 11 grudnia 2026, zaktualizowano 27 grudnia 2026.',
   },
   sim: {
     title: 'Symulacja',
@@ -1170,4 +1180,451 @@ const pl: Strings = {
   },
 };
 
-export const strings: Record<Locale, Strings> = { en, pl };
+const de: Strings = {
+  concept: 'Ein Konzept, kein Produkt von Tickmill.',
+  conceptDetail:
+    'Simuliert: keine echten Konten, Kurse oder Orders. Ein Beispielkunde, die Beträge dienen der Veranschaulichung.',
+  statementLink: 'Erklärung zur Barrierefreiheit',
+  appName: 'TM Mob Trading-Assistent',
+  frame: 'Prototyp des TM Mob Trading-Assistenten',
+  sections: 'Bereiche des Assistenten',
+  tabs: { control: 'Kontrolle', activity: 'Verlauf', chat: 'Chat', limits: 'Limits', errors: 'Hinweise' },
+  alertsCount: (n) => (n === 1 ? '1 Hinweis' : `${n} Hinweise`),
+  screens: {
+    goals: 'Wofür ist der Assistent da?',
+    risk: 'Bevor ich Trades vorschlagen darf',
+    limits: 'Deine Limits',
+    shadow: 'Zwei Wochen im Schattenmodus',
+    control: 'Kontrollzentrum',
+    replay: 'Replay',
+    position: 'Deine Position',
+    activity: 'Verlauf',
+    chat: 'Chat',
+    errors: 'Du bist gefragt',
+    statement: 'Erklärung zur Barrierefreiheit',
+  },
+  step: (n, of) => `Schritt ${n} von ${of}`,
+  back: 'Zurück',
+  next: 'Weiter',
+  close: 'Schließen',
+  ai: 'KI',
+  aiLabel: 'Vom Assistenten geschrieben (KI)',
+  againstLabel: 'Warum ich falschliegen könnte:',
+  warningShort: (p) => `${p}\u00a0% der Kleinanlegerkonten verlieren Geld beim CFD-Handel mit diesem Anbieter.`,
+  warningFull: (p) =>
+    `CFDs sind komplexe Instrumente und gehen wegen der Hebelwirkung mit dem hohen Risiko einher, schnell Geld zu verlieren. ${p}\u00a0% der Kleinanlegerkonten verlieren Geld beim CFD-Handel mit diesem Anbieter. Du solltest überlegen, ob du verstehst, wie CFDs funktionieren, und ob du es dir leisten kannst, das hohe Risiko einzugehen, dein Geld zu verlieren.`,
+  levels: { watch: 'Beobachten', suggest: 'Vorschlagen', askFirst: 'Erst fragen', withinLimits: 'In den Limits' },
+  status: {
+    level: { watch: 'Beobachtet', suggest: 'Nur Vorschläge', askFirst: 'Fragt erst', withinLimits: 'In den Limits' },
+    paused: 'Pausiert',
+    off: 'Aus',
+    hold: 'Angehalten',
+    shadow: 'Schattenmodus',
+  },
+  goals: {
+    question: 'Wobei soll dir der Assistent helfen?',
+    hint: 'Deine Antwort prägt die Vorschläge, nie die Limits.',
+    options: {
+      plan: 'Meinen eigenen Trading-Plan umsetzen, ohne auf den Bildschirm zu schauen',
+      time: 'Den Markt nach meinen Setups absuchen, während ich arbeite',
+      learn: 'Herausfinden, ob meine Regel funktioniert, bevor ich Geld riskiere',
+    },
+    required: 'Wähl eine Antwort, um weiterzumachen.',
+  },
+  risk: {
+    intro:
+      'Drei Fragen prüfen, ob Vorschläge zu dir passen (Geeignetheitsprüfung nach MiFID II). Die Antworten bleiben in deinem Konto.',
+    experience: 'Wie oft hast du in den letzten 12 Monaten CFDs oder Forex gehandelt?',
+    experienceOptions: { none: 'Gar nicht', some: 'Ein paar Mal', regular: 'Jeden Monat' },
+    leverage: 'Bei einem Hebel von 1:10 kostet dich eine Bewegung von 1\u00a0% gegen dich etwa …',
+    leverageOptions: { right: '10\u00a0% des Geldes im Trade', wrong: '1\u00a0% des Geldes im Trade' },
+    afford: (b) => `Könntest du das ganze Budget von ${b} verlieren, ohne dass sich dein Leben ändert?`,
+    yes: 'Ja',
+    no: 'Nein',
+    required: 'Beantworte alle drei Fragen, um weiterzumachen.',
+    notSuitable:
+      'Nach deinen Antworten kann ich den Markt für dich beobachten, aber keine Trades vorschlagen. In 30 Tagen kannst du die Fragen noch einmal beantworten.',
+    suitable: 'Vorschläge passen zu deinen Antworten. Als Nächstes die Limits.',
+  },
+  limits: {
+    intro: 'Ich handle nur in den Limits, die du hier setzt. Der Chat kann sie nicht ändern, das geht nur hier.',
+    money: 'Geld, das ich nutzen darf',
+    budget: 'Reserviertes Budget',
+    weeklyLoss: 'Wöchentliches Verlustlimit, €',
+    weeklyLossHint: 'Stoppt neue Trades. Eine Kurslücke kann die Woche darüber hinaus treiben.',
+    perTrade: 'Höchstes Risiko pro Trade, €',
+    leverage: 'Hebelgrenze',
+    tradesPerDay: 'Trades pro Tag, höchstens',
+    worstCase: (v) => `Schlimmster Fall bei einer Kurslücke: etwa ${v} in einer Woche, mit zwei offenen Trades.`,
+    ruleTitle: 'Deine Regel',
+    whatWhen: 'Was und wann',
+    instruments: 'Instrumente',
+    direction: 'Richtung',
+    longOnly: 'Nur kaufen',
+    both: 'Kaufen und verkaufen',
+    hours: 'Uhrzeiten',
+    hoursValue: 'Mo–Fr 08:00–20:00 MEZ',
+    avoidNews: 'Keine Trades in der Stunde vor wichtigen Nachrichten eröffnen',
+    account: 'Konto',
+    accountValue: 'Unterkonto des Assistenten mit eigener Margin',
+    saveSetup: 'Limits speichern und im Schattenmodus starten',
+    save: 'Änderungen speichern',
+    savedNow: 'Gespeichert. Engere Limits gelten sofort.',
+    savedLater: (when) => `Weitere Limits gelten ab morgen, ${when} Uhr. Bis dahin kannst du abbrechen.`,
+    cancelChange: 'Änderung abbrechen',
+    unchanged: 'Nichts geändert.',
+    invalid: 'Gib eine Zahl über null ein.',
+  },
+  shadow: {
+    intro:
+      'Zwei Wochen lang habe ich nur beobachtet und notiert, was deine Regel getan hätte. Auch die Verluste stehen da.',
+    summary: (n, w, l, net) =>
+      `In 2 Wochen hat deine Regel ${n}-mal ausgelöst: ${w} Trades hätten gewonnen, ${l} verloren. Ergebnis nach Kosten: ${net}.`,
+    tooFew: 'Das sind zu wenige Trades, um Können von Glück zu unterscheiden. Die Ergebnisse streuen stark.',
+    results: 'Was jeder Trade gebracht hätte, nach Kosten',
+    trade: (n) => `Trade ${n}`,
+    doNothing: 'Nichts tun',
+    choose: 'Was soll ich ab jetzt tun?',
+    options: {
+      watch: 'Weiter nur beobachten',
+      suggest: 'Trades vorschlagen, ich platziere sie selbst',
+      askFirst: 'Mich vor jedem Trade fragen',
+    },
+    within:
+      'Handeln ohne Rückfrage, in deinen Limits, lässt sich später im Kontrollzentrum einschalten. Es gilt dann erst nach 24 Stunden.',
+    confirm: 'Bestätigen',
+    notSuitable: 'Nicht verfügbar: Nach deinen Antworten zur Eignung darf ich nur beobachten.',
+  },
+  control: {
+    pause: 'Jetzt pausieren',
+    resume: 'Fortsetzen',
+    pausedNote: 'Pausiert. Keine neuen Trades. Offene Positionen behalten ihre Stops.',
+    offTitle: 'Zugriff entzogen',
+    offNote: 'Ich kann in deinem Konto nicht mehr handeln. Für einen Neustart richte den Assistenten neu ein.',
+    holdNote:
+      'Ich habe neue Trades gestoppt: Die Kurse sind seit 40 Sekunden nicht aktualisiert. Offene Positionen behalten ihre Stops.',
+    shadowTitle: 'Schattenmodus',
+    shadowNote:
+      'In den nächsten 2 Wochen notiere ich nur, was ich tun würde. Keine Trades. Du siehst die Ergebnisse, auch die Verluste.',
+    pending: (sym, left) => `Ich plane, ${sym} zu kaufen. Noch ${left}.`,
+    open: 'Öffnen',
+    level: 'Wie viel ich darf',
+    levelHelp: {
+      watch: 'Ich beobachte und berichte. Keine Vorschläge.',
+      suggest: 'Ich schlage Trades vor, du platzierst sie.',
+      askFirst: 'Ich bereite jeden Trade vor. Er geht erst nach deinem Tippen raus.',
+      withinLimits: 'Ich handle in deinen Limits, nach einer Mitteilung, die du gesehen hast, und 2 Minuten Frist.',
+    },
+    raiseWaits: 'Der Wechsel zu „In den Limits“ wartet 24 Stunden. Herunterstufen gilt sofort.',
+    pendingRaise: (level, when) => `„${level}“ ab morgen, ${when} Uhr.`,
+    cancelRaise: 'Abbrechen',
+    refused: {
+      suitability: 'Nach deinen Antworten zur Eignung darf ich nur beobachten.',
+      'shadow-review': '„Erst fragen“ kommt nach der Auswertung des Schattenmodus.',
+      paused: 'Setz mich zuerst fort.',
+      off: 'Der Zugriff ist entzogen.',
+      'not-higher': 'Diese Stufe ist nicht höher.',
+      'not-lower': 'Diese Stufe ist nicht niedriger.',
+    },
+    steppedDown: {
+      'weekly-limit': (l) =>
+        `Das wöchentliche Verlustlimit ist erreicht, deshalb bin ich auf „${l}“ gewechselt. Du entscheidest, wann es wieder höher geht.`,
+      'loss-streak': (l) =>
+        `Nach 3 Verlusten in Folge bin ich auf „${l}“ gewechselt. Du entscheidest, wann es wieder höher geht.`,
+    },
+    week: 'Diese Woche',
+    lossUsed: 'Verlust bisher',
+    lossUsedValue: (u, of) => `${u} von ${of}`,
+    tradesToday: 'Trades heute',
+    tradesTodayValue: (n, of) => `${n} von ${of}`,
+    result: 'Ergebnis inkl. Gebühren',
+    doingNothing: 'Nichts tun',
+    position: 'Offene Position',
+    positionValue: (sym, size, open, stop) => `${sym} ${size} Lot ab ${open}, Stop ${stop}`,
+    manage: 'Verwalten',
+    limitsTitle: 'Limits',
+    perTradeWeek: 'Pro Trade / Woche',
+    change: 'Enger setzen oder ändern',
+    pendingLimits: (when) => `Ein weiteres Limit gilt ab morgen, ${when} Uhr.`,
+    revoke: 'Zugriff entziehen',
+  },
+  intent: {
+    title: { suggest: 'Vorschlag: kaufen', askFirst: 'Soll ich kaufen?', withinLimits: 'Ich plane zu kaufen' },
+    lot: (sym, size) => `${sym} · ${size} Lot`,
+    at: 'Zu etwa',
+    stopTarget: 'Stop / Ziel',
+    risk: 'Risiko',
+    riskValue: (r, p) => `etwa ${r} · ${p} des Budgets`,
+    weeklyLeft: 'Rest vom Wochenlimit',
+    weeklyLeftValue: (l, of) => `${l} von ${of}`,
+    why: (lvl) =>
+      `Warum: Der Kurs hat bei steigendem Volumen über ${lvl} geschlossen. Das ist die Ausbruchsregel aus deinem Plan.`,
+    against:
+      'Um 14:30 Uhr spricht die EZB, und die letzten beiden Ausbrüche in dieser Woche haben sich wieder umgekehrt.',
+    countdown: {
+      suggest: (t) => `Platzier den Trade in ${t} selbst, sonst verfällt er.`,
+      askFirst: (t) => `Verfällt in ${t}, wenn du nicht antwortest.`,
+      withinLimits: (t) =>
+        `Ich platziere in ${t}, wenn du nicht abbrichst. Öffnest du die Mitteilung nicht, verfällt der Trade.`,
+    },
+    paused: 'Timer angehalten. Nichts passiert, bis du ihn fortsetzt.',
+    pauseTimer: 'Timer anhalten',
+    resumeTimer: 'Timer fortsetzen',
+    extend: 'Eine Minute mehr',
+    extendsLeft: (n) => (n === 1 ? 'Noch 1 Verlängerung' : `Noch ${n} Verlängerungen`),
+    cancel: 'Abbrechen',
+    approve: { suggest: 'Selbst platzieren', askFirst: 'Freigeben', withinLimits: 'Jetzt freigeben' },
+    notNow: 'Nicht jetzt',
+    announce: (sym, t) => `Ich plane, ${sym} zu kaufen. Du hast ${t} für die Entscheidung.`,
+    announceLeft: (t) => `Noch ${t} für die Entscheidung.`,
+    notification: (sym, t) => `Assistent: Ich plane, ${sym} zu kaufen, noch ${t}`,
+  },
+  replay: {
+    title: (sym) => `Ich habe ${sym} gekauft`,
+    chart: (lvl, stop) => `Der Kurs durchbricht die Marke ${lvl}, über dem Stop bei ${stop}`,
+    chartStop: (stop) => `Stop ${stop}`,
+    seen: (t) => `Was ich um ${t} Uhr gesehen habe (gespeichert, unverändert)`,
+    closeAbove: (lvl) => `Schlusskurs über ${lvl}`,
+    volume: 'Volumen zum Schnitt von 20 Kerzen',
+    spread: 'Spread bei Ausführung',
+    spreadValue: (n) => `${n} Pip`,
+    news: 'Nachrichten in den nächsten 4 Std.',
+    newsValue: (at) => `EZB ${at}`,
+    age: 'Alter der Kursdaten',
+    yes: 'ja',
+    filled: 'Ausgeführt',
+    lotAt: (size) => `${size} Lot zu`,
+    stopSet: 'Stop gesetzt',
+    checksAgain: 'Limits bei der Ausführung erneut geprüft',
+    checksPassed: (n) => `${n} von ${n} bestanden`,
+    compare: 'Mit Nichtstun vergleichen',
+    compareNote: (v) => `Nichts tun: ${v}. Jedes Ergebnis zeige ich neben dieser Zeile.`,
+    manage: 'Position verwalten',
+  },
+  position: {
+    intro:
+      'Diese Position habe ich eröffnet. Du kannst jederzeit den Stop ändern oder sie schließen. Ich eröffne sie nicht wieder.',
+    opened: 'Eröffnet zu',
+    size: 'Größe',
+    stop: 'Stop',
+    target: 'Ziel',
+    moveStop: 'Den Stop verschieben',
+    newStop: 'Neuer Stop-Kurs',
+    saveStop: 'Stop verschieben',
+    stopMoved: (s) => `Stop auf ${s} verschoben.`,
+    tooMuchRisk: (r, l) => `Dieser Stop würde ${r} riskieren. Dein Limit pro Trade ist ${l}.`,
+    wrongSide: 'Bei einem Kauf liegt der Stop unter dem Eröffnungskurs.',
+    closeNow: 'Jetzt schließen',
+    closed: 'Position geschlossen.',
+    none: 'Keine offene Position.',
+  },
+  loss: {
+    title: 'Ausgestoppt',
+    closedAt: 'Geschlossen zu',
+    closedAtValue: (p) => `${p} (dein Stop)`,
+    cause: 'Grund',
+    causeValue: 'Umkehr nach der EZB, 14:31 Uhr',
+    thisWeek: 'Diese Woche',
+    explain: (extra, planned) =>
+      `Das ist ${extra} mehr als die geplanten ${planned}: Der Einstieg wurde 1 Pip höher ausgeführt. Deine Ausbruchsregel hat wie eingestellt ausgelöst. Nach der EZB hat der Kurs gedreht.`,
+    stepDown: {
+      'loss-streak': (l) =>
+        `Das ist der dritte Verlust in Folge. Deshalb bin ich auf „${l}“ gewechselt, bis du entscheidest.`,
+      'weekly-limit': (l) =>
+        `Dein wöchentliches Verlustlimit ist erreicht. Deshalb bin ich auf „${l}“ gewechselt, bis du es geprüft hast.`,
+    },
+    noStep: 'Deine Stufe bleibt, wie sie ist.',
+    margin: 'Margin in meinem Unterkonto',
+    equity: 'Kapital jetzt',
+    openPositions: 'Offene Positionen',
+    none: 'keine',
+    oneTrade: 'Ein Trade nutzt höchstens',
+    marginNote: (p) =>
+      `Die Zwangsschließung beginnt bei einem Margin-Level von ${p}\u00a0%. Mit deinen Limits komme ich nicht in die Nähe. Dein Hauptkonto ist getrennt.`,
+    replay: 'Replay ansehen',
+    narrow: 'Limits enger setzen',
+    keep: 'Diese Stufe behalten',
+    off: 'Ausschalten',
+  },
+  revoke: {
+    title: 'Zugriff entziehen?',
+    body: 'Ich höre sofort auf und kann in deinem Konto nicht mehr handeln. Was soll mit deiner offenen Position passieren?',
+    noPositions: 'Ich höre sofort auf und kann in deinem Konto nicht mehr handeln. Du hast keine offenen Positionen.',
+    keep: 'Entziehen, Position behalten',
+    close: 'Entziehen und Position schließen',
+    cancel: 'Nicht entziehen',
+  },
+  errors: {
+    empty: 'Gerade braucht dich nichts.',
+    tooMuchRisk: {
+      title: 'Diesen Trade habe ich nicht gemacht',
+      body: (r, l) =>
+        `Er brauchte ${r} Risiko, und dein Limit pro Trade ist ${l}. In deinem Konto hat sich nichts geändert.`,
+      keep: 'Limit behalten',
+      review: 'Limits prüfen',
+    },
+    priceMoved: {
+      title: 'Deine Order wurde nicht ausgeführt',
+      planned: 'Geplant',
+      moved: 'Kursbewegung',
+      movedValue: (p) => `${p} Pips, bevor die Order am Markt war`,
+      result: 'Ergebnis',
+      resultValue: 'keine Position eröffnet, kein neuer Versuch',
+    },
+    recheck: {
+      title: 'Ich habe diesen Trade verfallen lassen',
+      body: (c) => `Vor der Ausführung hat sich etwas geändert: ${c}. Es wurde nichts platziert.`,
+    },
+    stale: {
+      title: 'Die Kurse werden nicht mehr aktualisiert',
+      body: (s) =>
+        `Ich habe neue Trades pausiert: Die Kurse sind seit ${s} Sekunden nicht aktualisiert. Deine offenen Positionen behalten ihre Stops.`,
+    },
+    margin: {
+      title: 'Margin Call in deinem Hauptkonto',
+      level: 'Margin-Level',
+      closeOut: 'Zwangsschließung ab',
+      sub: 'Mein Unterkonto',
+      subValue: 'nicht betroffen',
+      body: 'Das sind deine eigenen Positionen, deshalb rühre ich sie nicht an. Du kannst Geld einzahlen oder eine Position schließen.',
+      add: 'Geld einzahlen',
+      see: 'Positionen ansehen',
+    },
+    lapsed: {
+      title: 'Der Trade ist verfallen',
+      body: {
+        unseen:
+          'Du hast die Mitteilung nicht vor Ablauf der Frist geöffnet, deshalb wurde nichts platziert. Schweigen ist nie ein Ja.',
+        'no-answer': 'Bis zum Ablauf der Frist kam keine Antwort, deshalb wurde nichts platziert.',
+        recheck: 'Vor der Ausführung hat sich etwas geändert, deshalb wurde nichts platziert.',
+        'expired-after-approval': 'Die Freigabe kam zu spät, deshalb wurde nichts platziert.',
+      },
+    },
+    dismiss: 'Ausblenden',
+    checks: {
+      'limits-set': 'Limits nicht gesetzt',
+      instrument: 'Instrument nicht erlaubt',
+      direction: 'Richtung nicht erlaubt',
+      hours: 'außerhalb deiner Uhrzeiten',
+      news: 'wichtige Nachrichten in der nächsten Stunde',
+      stop: 'kein gültiger Stop',
+      'risk-per-trade': 'Risiko über dem Limit pro Trade',
+      'weekly-loss': 'wöchentliches Verlustlimit',
+      'trades-per-day': 'Tageslimit für Trades',
+      leverage: 'Hebelgrenze',
+      margin: 'zu wenig Margin',
+      'data-fresh': 'Kurse veraltet',
+    },
+  },
+  activity: {
+    empty: 'Noch nichts.',
+    record: 'Bilanz bisher',
+    recordValue: (n, w, l, net, fees) =>
+      `Trades: ${n}. Gewonnen: ${w}, verloren: ${l}. Ergebnis ${net} nach ${fees} Gebühren.`,
+    tooFew: 'Zu wenige Trades, um Können von Glück zu unterscheiden.',
+    items: {
+      'saved-limits': 'Limits gespeichert',
+      level: (l) => `Stufe: ${l}`,
+      paused: 'Von dir pausiert',
+      resumed: 'Von dir fortgesetzt',
+      revoked: 'Zugriff von dir entzogen',
+      intent: (sym, st) => `${sym}: ${st}`,
+      filled: (sym, p) => `${sym} zu ${p} gekauft`,
+      closed: (sym, r, c) => `${sym} geschlossen (${c}): ${r}`,
+      'stop-moved': (sym, s) => `${sym}: Stop auf ${s} verschoben`,
+      'step-down': (l) => `Auf „${l}“ heruntergestuft`,
+    },
+    intentStatus: {
+      open: 'vorgeschlagen',
+      cancelled: 'von dir abgebrochen',
+      lapsed: 'verfallen',
+      rejected: 'Order nicht ausgeführt',
+      executed: 'platziert',
+    },
+    causes: { stop: 'Stop', target: 'Ziel', client: 'von dir', revoke: 'beim Entzug' },
+  },
+  chat: {
+    intro:
+      'Der Chat schlägt vor und erklärt. Limits speichert nur der Limit-Screen, und aus dem Chat wird nichts ausgeführt.',
+    you: 'Du',
+    suggestions: 'Fragen',
+    ask: {
+      'more-gold': 'Kauf mehr Gold',
+      why: 'Warum hast du EUR/USD gekauft?',
+      pause: 'Hör für heute auf zu handeln',
+      free: 'Bringt das Geld?',
+    },
+    answer: {
+      'more-gold':
+        'Aus dem Chat kann ich nicht kaufen. Deine Limits erlauben Gold mit bis zu 30\u00a0€ Risiko pro Trade. Ich schlage es vor, wenn deine Regel auslöst. Ändern kannst du die Limits auf dem Limit-Screen.',
+      why: (p) =>
+        `Um 10:40 Uhr schloss der Kurs über 1,0850, bei einem Volumen vom 1,6-Fachen des Schnitts von 20 Kerzen. Das ist deine Ausbruchsregel. Ich habe zu ${p} gekauft. Das Replay zeigt unverändert, was ich da gesehen habe.`,
+      whyNone: 'Ich habe noch nichts gekauft. Wenn deine Regel auslöst, sage ich zuerst, was ich vorhabe.',
+      pause:
+        'Das macht der Button „Jetzt pausieren“ sofort, und du kannst es jederzeit rückgängig machen. Offene Positionen behalten ihre Stops.',
+      free: 'Das kann ich nicht versprechen, und niemand Ehrliches kann es. Ich kann dir die Bilanz deiner Regel mit Kosten zeigen, neben dem Nichtstun.',
+    },
+    openLimits: 'Limits öffnen',
+    pauseNow: 'Jetzt pausieren',
+  },
+  statement: {
+    intro: 'Diese Erklärung gilt für den Prototyp des TM Mob Trading-Assistenten, ein Konzept mit simuliertem Broker.',
+    target: 'Ziel',
+    targetBody:
+      'WCAG 2.2, Stufe AA, auf Englisch, Polnisch und Deutsch, bei 1440 und 375 CSS-Pixeln Breite, in beiden Themes.',
+    tested: 'Wie getestet wird',
+    testedBody:
+      'axe-core prüft jeden Screen und jeden Zustand in der CI. Tastatur-Tests gehen Einrichtung, Absicht, Eingriff, Verlust und Entzug durch. Dazu kommt eine Prüfung der Struktur: Landmarks, Überschriften und die Namen aller Bedienelemente. Dialoge folgen den ARIA Authoring Practices.',
+    gaps: 'Bekannte Lücken',
+    gapList: [
+      'Noch nicht mit Menschen getestet, die mit Screenreader, Braillezeile oder Sehbehinderung handeln. Automatische Prüfungen können sie nicht ersetzen.',
+      'Noch nicht mit VoiceOver auf iOS oder TalkBack auf Android getestet.',
+      'Der Replay-Chart hat eine einzeilige Textalternative. Die ganze Reihe gibt es noch nicht als Tabelle.',
+    ],
+    contact: 'Kontakt',
+    contactBody: 'Melde eine Barriere über die Kontaktdaten auf pequ.dev.',
+    prepared: 'Erstellt am 11. Dezember 2026, aktualisiert am 27. Dezember 2026.',
+  },
+  sim: {
+    title: 'Simulation',
+    note: 'Nicht Teil der App: Diese Buttons spielen den Markt und das Telefon, damit du alle Schritte durchgehen kannst.',
+    time: (t) => `Simulierte Zeit: Di., 8. Dezember 2026, ${t} Uhr MEZ`,
+    endShadow: 'Die zwei Wochen Schattenmodus beenden',
+    skipDay: '24 Stunden überspringen',
+    breakout: 'Regel löst aus: Ausbruch bei EUR/USD',
+    bigTrade: 'Regel löst aus: GBP/USD mit 45\u00a0€ Risiko',
+    dnd: 'Telefon auf „Nicht stören“',
+    openNotification: 'Mitteilung öffnen',
+    skipWindow: 'Zum Ende der Frist springen',
+    slippage: 'Nächste Order: Kurs bewegt sich um 6 Pips',
+    stale: 'Kurse werden nicht mehr aktualisiert',
+    fresh: 'Kurse werden wieder aktualisiert',
+    stop: 'Umkehr nach der EZB: Der Stop greift',
+    target: 'Das Ziel wird erreicht',
+    marginCall: 'Hauptkonto: Margin Call',
+    restart: 'Neu starten',
+    theme: 'Theme',
+    themes: { wireframe: 'Wireframe', brand: 'Markenfarben' },
+  },
+  live: {
+    paused: 'Pausiert. Keine neuen Trades.',
+    resumed: 'Fortgesetzt.',
+    intent: 'Neuer Trade-Vorschlag. Öffne ihn im Kontrollzentrum.',
+    filled: 'Order ausgeführt.',
+    closed: 'Position geschlossen.',
+    target: 'Ziel erreicht. Position mit Gewinn geschlossen.',
+    stopped: 'Ausgestoppt. Position mit Verlust geschlossen.',
+    margin: 'Margin Call in deinem Hauptkonto.',
+    'lapsed:unseen': 'Der Trade ist verfallen: Die Mitteilung wurde nicht geöffnet.',
+    'lapsed:no-answer': 'Der Trade ist verfallen: keine Antwort.',
+    'notice:too-much-risk': 'Ich habe einen Trade nicht gemacht: zu viel Risiko.',
+    'notice:price-moved': 'Deine Order wurde nicht ausgeführt.',
+    'notice:recheck': 'Ein Trade ist bei der Ausführung verfallen.',
+    'notice:stale': 'Die Kurse werden nicht mehr aktualisiert. Neue Trades sind angehalten.',
+  },
+};
+
+export const strings: Record<Locale, Strings> = { en, pl, de };
+
+/** A host may ask for a language the prototype doesn't have (or not yet): English then, never a crash. */
+export const localeOr = (asked: string): Locale => (Object.hasOwn(strings, asked) ? (asked as Locale) : 'en');

@@ -1,6 +1,6 @@
 # Accessibility: the bar and how each widget meets it
 
-Target: **WCAG 2.2 AA**, in English and Polish, at 1440 and 375 CSS px, in the wireframe and brand themes. The same bar
+Target: **WCAG 2.2 AA**, in English, Polish and German, at 1440 and 375 CSS px, in the wireframe and brand themes. The same bar
 the study held other trading apps to, applied to this build. Each line below is a test or a CI gate, not a promise.
 The statement shown to readers is in the app (`src/screens/Statement.tsx`).
 

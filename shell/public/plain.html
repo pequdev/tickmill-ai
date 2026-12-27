@@ -39,8 +39,8 @@
         await container.init({});
         const { mount } = (await container.get('./mount'))();
         const q = new URLSearchParams(location.search);
-        const locale = q.get('locale') === 'pl' ? 'pl' : 'en';
-        document.documentElement.lang = locale;
+        const locale = q.get('locale') ?? 'en';
+        document.documentElement.lang = ['pl', 'de'].includes(locale) ? locale : 'en';
         mount(document.getElementById('assistant'), {
           locale,
           scenario: 'example',

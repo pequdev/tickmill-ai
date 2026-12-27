@@ -19,6 +19,7 @@ import { Replay } from './screens/Replay';
 import { Goals, Risk } from './screens/Setup';
 import { Shadow } from './screens/Shadow';
 import { Statement } from './screens/Statement';
+import { localeOr } from './strings';
 import './assistant.css';
 import type { AssistantProps, Screen, ThemeName } from './types';
 
@@ -202,7 +203,7 @@ export function Assistant({
   events.current = onEvent;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new journey per restart
   const j = useMemo(() => new Journey((e) => events.current?.(e), start), [start, run]);
-  const ctx = useMemo(() => ({ j, locale }), [j, locale]);
+  const ctx = useMemo(() => ({ j, locale: localeOr(locale) }), [j, locale]);
   return (
     <AppContext.Provider value={ctx}>
       <Frame simulation={simulation} theme={theme} setTheme={setTheme} restart={() => setRun((n) => n + 1)} />

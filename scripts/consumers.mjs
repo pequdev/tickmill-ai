@@ -1,5 +1,5 @@
 // scripts/consumers.mjs: both consumers in the installed Chrome. Serves dist/ and dist-shell/, then for the React 19
-// shell and the plain host, at 1440 and 375 wide, in English and Polish: the prototype renders, says it is a concept,
+// shell and the plain host, at 1440 and 375 wide, in English, Polish and German: the prototype renders, says it is a concept,
 // no sideways scroll, axe (WCAG 2.2 AA with colour contrast) finds nothing. In the plain host it also walks the five
 // journeys from the keyboard (setup, intent, override, loss, revoke) plus the error states, chat and the statement,
 // with axe on every screen and dialog, in both themes. Screenshots go to out/consumers/. Needs `bun run build` and
@@ -53,8 +53,7 @@ const labels = (t) => ({
   off: t.status.off,
   restart: t.sim.restart,
 });
-const EN = labels(strings.en);
-const PL = labels(strings.pl);
+const LABELS = { en: labels(strings.en), pl: labels(strings.pl), de: labels(strings.de) };
 
 const server = await serve(PORT);
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome' });
@@ -135,7 +134,7 @@ const heading = (page) => page.locator('.tm-screen-title').textContent();
 
 const cases = [];
 for (const width of [1440, 375]) {
-  for (const locale of ['en', 'pl']) {
+  for (const locale of ['en', 'pl', 'de']) {
     cases.push({ consumer: 'shell', width, locale, url: `/?locale=${locale}` });
     cases.push({ consumer: 'plain', width, locale, url: `/plain.html?locale=${locale}` });
   }
@@ -166,11 +165,13 @@ try {
     await page.close();
   }
 
-  // ---- The journeys, from the keyboard, in the plain host (en and pl, 1440 and 375) ----
+  // ---- The journeys, from the keyboard, in the plain host (en, pl and de, 1440 and 375) ----
   for (const [width, locale] of [
     [1440, 'en'],
     [375, 'en'],
     [1440, 'pl'],
+    [1440, 'de'],
+    [375, 'de'],
   ]) {
     const name = `journeys ${width} ${locale}`;
     const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -178,7 +179,7 @@ try {
     page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
     await page.goto(`http://127.0.0.1:${PORT}/plain.html?locale=${locale}`);
     await page.locator('.tm-phone').waitFor();
-    const L = locale === 'en' ? EN : PL;
+    const L = LABELS[locale];
 
     // 1. Setup: goal, suitability, limits, shadow mode, review → Ask first
     await pick(page, L.goalPlan);
@@ -239,7 +240,7 @@ try {
     await press(page, L.moveStop);
     const refused = await page.locator('.tm-phone [role="status"].tm-error').textContent();
     check(`${name}: too-far stop refused with the numbers`, /30/.test(refused ?? ''), refused ?? '');
-    await stop.fill(locale === 'pl' ? '1,0825' : '1.0825');
+    await stop.fill(locale === 'en' ? '1.0825' : '1,0825');
     await press(page, L.moveStop);
     await axe(page, `${name} position`);
 
