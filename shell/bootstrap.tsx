@@ -4,6 +4,7 @@ import { loadRemote, registerRemotes } from '@module-federation/enhanced/runtime
 import { type ComponentType, lazy, StrictMode, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { localeOr } from '../src/strings';
 import type { AssistantProps, Locale } from '../src/types';
 import './shell.css';
 
@@ -19,7 +20,7 @@ const Assistant = lazy(async () => {
 
 function Shell() {
   const params = new URLSearchParams(location.search);
-  const [locale, setLocale] = useState<Locale>(params.get('locale') === 'pl' ? 'pl' : 'en');
+  const [locale, setLocale] = useState<Locale>(localeOr(params.get('locale') ?? 'en'));
   return (
     <main className="shell" lang={locale}>
       <h1>TM Mob trading assistant in a React 19 host</h1>
@@ -29,9 +30,9 @@ function Shell() {
       </p>
       <fieldset className="shell__locale">
         <legend>Language</legend>
-        {(['en', 'pl'] as const).map((l) => (
+        {(['en', 'pl', 'de'] as const).map((l) => (
           <button key={l} type="button" aria-pressed={locale === l} onClick={() => setLocale(l)}>
-            {l === 'en' ? 'English' : 'Polski'}
+            {{ en: 'English', pl: 'Polski', de: 'Deutsch' }[l]}
           </button>
         ))}
       </fieldset>

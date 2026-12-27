@@ -1,11 +1,12 @@
 // src/screens/Errors.tsx: what went wrong, one card each: can't act within limits, order not filled, a lapse, stale
 // prices, a margin call in the client's main account (the assistant's sub-account can't reach close-out).
 import { useApp } from '../app';
+import { percent } from '../format';
 import type { Notice } from '../journey';
 import { Button, Card, Pair, Rows, Voice } from '../ui';
 
 function One({ n }: { n: Notice }) {
-  const { j, t, eur } = useApp();
+  const { j, t, eur, locale } = useApp();
   const dismiss = <Button onClick={() => j.dismiss(n.id)}>{t.errors.dismiss}</Button>;
   switch (n.kind) {
     case 'too-much-risk':
@@ -57,8 +58,8 @@ function One({ n }: { n: Notice }) {
         <Card title={t.errors.margin.title} tone="error">
           <Rows
             items={[
-              [t.errors.margin.level, `${n.level}%`],
-              [t.errors.margin.closeOut, `${n.closeOut}%`],
+              [t.errors.margin.level, percent(n.level, locale)],
+              [t.errors.margin.closeOut, percent(n.closeOut, locale)],
               [t.errors.margin.sub, t.errors.margin.subValue],
             ]}
           />

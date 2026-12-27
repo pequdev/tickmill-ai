@@ -80,6 +80,7 @@ export const example = {
   rule: {
     en: "Breakout: buy when a 1-hour candle closes above the previous day's high with volume above its 20-bar average; stop 30 pips, target 60.",
     pl: 'Wybicie: kupuj, gdy świeca godzinowa zamknie się powyżej wczorajszego maksimum przy wolumenie wyższym niż średnia z 20 świec — stop 30 pipsów, cel 60.',
+    de: 'Ausbruch: kaufen, wenn eine 1-Stunden-Kerze über dem Vortageshoch schließt und das Volumen über dem Schnitt von 20 Kerzen liegt. Stop 30 Pips, Ziel 60.',
   },
   week: { lossUsed: 96, tradesToday: 1, resultInclFees: -41 },
   mainAccount: { marginLevel: 62, closeOutAt: 50 },

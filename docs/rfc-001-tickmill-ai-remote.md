@@ -62,13 +62,13 @@ host's build copies that folder to `/remotes/tickmill-ai/`. Same origin, no CORS
 stays private and only the built bundle is public, which it is on any choice. A move to another location later only
 changes the host's base URL.
 
-## 5. The contract (1.0.0)
+## 5. The contract (1.1.0)
 
 `src/types.ts` is the API between host and remote.
 
 ```ts
 mount(el: HTMLElement, props: {
-  locale: 'en' | 'pl';
+  locale: 'en' | 'pl' | 'de';   // 'de' since 1.1; any other value renders in English
   scenario?: 'example';            // the only scenario in 1.x
   theme?: 'wireframe' | 'brand';   // default wireframe
   start?: 'setup' | 'control';     // default setup
@@ -112,7 +112,7 @@ change bumps the contract major; an addition its minor. A host checks the pointe
 | Journey | `src/journey.test.ts` | `bun run test` |
 | Component, axe without contrast | `src/Assistant.test.tsx` | `bun run test` |
 | Containers: names, exposes, who owns React, ASCII, pointer | `tests/containers.federation.test.ts` | `bun run test:federation` |
-| Both consumers in Chrome, 1440 and 375, en and pl, axe with contrast; keyboard journeys with axe on every screen and dialog, both themes | `scripts/consumers.mjs` | `bun run test:consumers` |
+| Both consumers in Chrome, 1440 and 375, en, pl and de, axe with contrast; keyboard journeys with axe on every screen and dialog, both themes | `scripts/consumers.mjs` | `bun run test:consumers` |
 | Release dry run | `scripts/release.mjs --dry-run` | `bun run release -- --dry-run` |
 
 `bun run quality:gate` runs them all; CI runs the same list. No sleeps, no real-time waits: the clock is simulated and

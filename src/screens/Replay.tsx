@@ -33,7 +33,7 @@ export function Replay() {
           {price(r.proposal.entry)}
         </text>
         <text x="6" y="112" className="tm-svg-error" fontSize="11">
-          {`stop ${price(r.proposal.stop)}`}
+          {t.replay.chartStop(price(r.proposal.stop))}
         </text>
       </svg>
       <Card title={t.replay.seen(at)}>
@@ -41,8 +41,8 @@ export function Replay() {
           items={[
             [t.replay.closeAbove(price(r.proposal.entry)), `${t.replay.yes}, ${price(Number(seen.close))}`, 'success'],
             [t.replay.volume, `${num(Number(seen.volume))}×`],
-            [t.replay.spread, `${num(Number(seen.spread))} pip`],
-            [t.replay.news, `ECB ${seen.news}`, 'warning'],
+            [t.replay.spread, t.replay.spreadValue(num(Number(seen.spread)))],
+            [t.replay.news, t.replay.newsValue(String(seen.news)), 'warning'],
             [t.replay.age, `${num(Number(seen.age))} s`],
           ]}
         />

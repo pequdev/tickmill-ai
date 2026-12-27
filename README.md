@@ -12,7 +12,7 @@ orders. Shown on [pequ.dev](https://pequ.dev) as a case study.
 
 ```bash
 npx bun@1.4.5 install
-npx bun@1.4.5 run dev            # the prototype on :3020 (?locale=pl, ?start=control, ?theme=brand)
+npx bun@1.4.5 run dev            # the prototype on :3020 (?locale=pl or de, ?start=control, ?theme=brand)
 npx bun@1.4.5 run quality:gate   # everything CI runs
 npx bun@1.4.5 run release -- --pages ../bro/remotes/tickmill-ai   # an immutable /v<version>/ and the pointer
 ```
@@ -24,5 +24,5 @@ npx bun@1.4.5 run release -- --pages ../bro/remotes/tickmill-ai   # an immutable
 | `packages/intent` | intent window, execution record, track record |
 | `packages/broker` | the broker port and the simulated adapter |
 | `packages/tokens` | colour roles from tickmill.com with contrast fixes |
-| `src` | the prototype (React 19), its strings (en, pl) and the two federation entries |
+| `src` | the prototype (React 19), its strings (en, pl, de) and the two federation entries |
 | `shell` | a React 19 host and a plain host, never released |

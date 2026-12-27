@@ -2,7 +2,8 @@
 // its sign; the screens add the word (profit, loss), so meaning never rests on colour alone (WCAG 1.4.1).
 import type { Locale } from './types';
 
-const tag = (l: Locale) => (l === 'pl' ? 'pl-PL' : 'en-GB');
+const TAGS: Record<Locale, string> = { en: 'en-GB', pl: 'pl-PL', de: 'de-DE' };
+const tag = (l: Locale) => TAGS[l];
 
 export function eur(n: number, l: Locale, opts: { sign?: boolean; cents?: boolean } = {}): string {
   const f = new Intl.NumberFormat(tag(l), {
@@ -11,7 +12,8 @@ export function eur(n: number, l: Locale, opts: { sign?: boolean; cents?: boolea
     maximumFractionDigits: opts.cents ? 2 : 0,
     minimumFractionDigits: opts.cents ? 2 : 0,
     signDisplay: opts.sign ? 'exceptZero' : 'auto',
-    useGrouping: true,
+    // German groups from five digits up (1200 €, 12.000 €)
+    useGrouping: l === 'de' ? 'min2' : true,
   });
   return f.format(n).replace('-', '−');
 }
@@ -28,6 +30,9 @@ export const pct = (part: number, whole: number, l: Locale) =>
   new Intl.NumberFormat(tag(l), { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
     part / whole,
   );
+
+/** A whole percentage as given: German sets a no-break space before the sign. */
+export const percent = (n: number, l: Locale) => (l === 'de' ? `${n}\u00a0%` : `${n}%`);
 
 /** m:ss for the countdown. */
 export function clock(ms: number): string {

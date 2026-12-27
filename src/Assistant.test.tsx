@@ -16,7 +16,7 @@ const click = async (name: string | RegExp) => {
   });
 };
 
-describe.each(['en', 'pl'] as Locale[])('%s', (locale) => {
+describe.each(['en', 'pl', 'de'] as Locale[])('%s', (locale) => {
   const t = strings[locale];
 
   test('says it is a concept before anything else', () => {
@@ -50,7 +50,7 @@ describe.each(['en', 'pl'] as Locale[])('%s', (locale) => {
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.contains(document.activeElement)).toBe(true);
     expect(within(dialog).getAllByRole('group', { name: t.aiLabel }).length).toBe(2);
-    expect(within(dialog).getByText(t.warningFull(74))).toBeTruthy();
+    expect(within(dialog).getByText(t.warningFull(74).replaceAll('\u00a0', ' '))).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -74,4 +74,13 @@ describe.each(['en', 'pl'] as Locale[])('%s', (locale) => {
     expect(screen.getByRole('heading', { level: 2, name: t.screens.statement })).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
+});
+
+test('a language the prototype does not have renders in English', () => {
+  for (const asked of ['fr', 'toString']) {
+    const { container } = render(<Assistant locale={asked as Locale} />);
+    expect(container.querySelector('.tm')?.getAttribute('lang')).toBe('en');
+    expect(container.querySelector('.tm-head')?.textContent).toContain(strings.en.concept);
+    cleanup();
+  }
 });

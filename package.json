@@ -1,6 +1,6 @@
 {
   "name": "tickmill-ai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "TM Mob trading assistant: a concept as a federated micro-frontend. Concept work, not a Tickmill product; simulated broker, no real accounts, quotes or orders.",
   "license": "UNLICENSED",
@@ -9,7 +9,7 @@
   "engines": {
     "node": ">=22.22"
   },
-  "contract": "1.0.0",
+  "contract": "1.1.0",
   "scripts": {
     "build": "rsbuild build && rsbuild build --config rsbuild.config.react19.ts",
     "build:shell": "rsbuild build --config rsbuild.config.shell.ts",

@@ -26,7 +26,7 @@ path). `scripts/serve.mjs` serves them with `dist/` under `/remote/`; `scripts/c
 - **Contract first.** `src/types.ts` is the API. A breaking change bumps `contract` (major), an addition its minor.
 - **Who owns React.** Never add `shared` entries to `tickmill_ai`; never let `tickmill_ai_react19` bundle React.
 - **Releases are immutable.** A published `/v<semver>/` never changes; rollback repoints `contract-<major>.json`.
-- **Text:** every word in `src/strings.ts`, English and Polish, accessible names included. The assistant speaks in the
+- **Text:** every word in `src/strings.ts`, English, Polish and German, accessible names included. The assistant speaks in the
   first person, short sentences, numbers with units, no hype. Polish: no semicolons.
 - **Numbers agree with the design:** €28 risk, €104 of €200 left, €320 worst week, €1,000 margin, −€29 at the stop.
 - **Accessibility:** WCAG 2.2 AA; one dialog component; native radio groups; AI output labelled; the risk warning at

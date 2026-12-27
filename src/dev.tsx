@@ -1,5 +1,6 @@
 // src/dev.tsx: the remote's own page, for development: the prototype mounted the way a host mounts it.
 import { mount } from './mount';
+import { localeOr } from './strings';
 
 const el = document.getElementById('root');
 if (el) {
@@ -12,7 +13,7 @@ if (el) {
   el.replaceWith(main);
   main.append(h1, el);
   mount(el, {
-    locale: q.get('locale') === 'pl' ? 'pl' : 'en',
+    locale: localeOr(q.get('locale') ?? 'en'),
     start: q.get('start') === 'control' ? 'control' : 'setup',
     theme: q.get('theme') === 'brand' ? 'brand' : 'wireframe',
   });
